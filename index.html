@@ -1,5 +1,917 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta charset="utf-8"><title>اختبار</title></head>
-<body><h1>يعمل</h1></body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مؤسسة الوليد للإنسانية | بوابة المساعدات المباشرة</title>
+  <style>
+    :root {
+      --bg-dark: #05140f;
+      --card-dark: rgba(13, 31, 26, 0.94);
+      --gold: #f5b921;
+      --gold-soft: rgba(245, 185, 33, 0.35);
+      --green-a: #1ea866;
+      --green-b: #0b5a36;
+      --wa-a: #25d366;
+      --wa-b: #128c7e;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --line: rgba(255, 255, 255, 0.14);
+    }
+
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 80% 5%, rgba(30, 168, 102, 0.24), transparent 45%),
+        linear-gradient(180deg, #07281b 0%, #05140f 42%, #030a08 100%);
+      padding-bottom: 78px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: linear-gradient(90deg, #0b6e42, #073d25);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--gold-soft);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      gap: 10px;
+    }
+    .header-left, .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .menu-btn {
+      width: 42px;
+      height: 40px;
+      border-radius: 8px;
+      border: 0;
+      background: transparent;
+      color: var(--gold);
+      font-size: 26px;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .lang-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: rgba(0, 0, 0, 0.28);
+      color: var(--gold);
+      font-weight: bold;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .logo-chip {
+      background: #fff;
+      color: #0b5a36;
+      padding: 4px 10px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .logo-chip img {
+      width: 28px;
+      height: 28px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      z-index: 90;
+      display: none;
+    }
+    .overlay.open { display: block; }
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: -300px;
+      width: 278px;
+      height: 100%;
+      background: #141716;
+      border-left: 1px solid var(--gold-soft);
+      z-index: 100;
+      padding: 16px 12px;
+      transition: right 0.25s ease, left 0.25s ease;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    html[dir="ltr"] .drawer {
+      right: auto;
+      left: -300px;
+      border-left: 0;
+      border-right: 1px solid var(--gold-soft);
+    }
+    .drawer.open { right: 0; }
+    html[dir="ltr"] .drawer.open { left: 0; }
+
+    .drawer-close {
+      align-self: flex-start;
+      background: transparent;
+      border: 0;
+      color: var(--gold);
+      font-size: 28px;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+    .drawer button {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: #f1f5f9;
+      padding: 12px 12px;
+      border-radius: 10px;
+      text-align: start;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .drawer button:hover, .drawer button.active {
+      background: rgba(245, 185, 33, 0.14);
+      color: var(--gold);
+    }
+    .drawer .ic { color: var(--gold); width: 24px; text-align: center; }
+
+    .container { max-width: 760px; margin: 0 auto; padding: 18px 14px 24px; }
+
+    .hero-banner {
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+      padding: 38px 18px 30px;
+      border-radius: 18px;
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(245, 185, 33, 0.045) 0px,
+          rgba(245, 185, 33, 0.045) 2px,
+          transparent 2px,
+          transparent 16px
+        ),
+        radial-gradient(circle at 50% 30%, rgba(245, 185, 33, 0.22), transparent 60%),
+        linear-gradient(180deg, rgba(8, 52, 34, 0.88), rgba(4, 17, 13, 0.96)),
+        url("bg.jpg") center/cover no-repeat;
+      border: 1px solid var(--gold-soft);
+      margin-bottom: 18px;
+    }
+    .hero-banner h1 {
+      position: relative;
+      margin: 0 0 8px;
+      font-size: 27px;
+      color: var(--gold);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
+    }
+    .hero-banner p {
+      position: relative;
+      margin: 0;
+      color: #e2e8f0;
+      font-size: 14px;
+    }
+
+    .pill-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .pill-btn {
+      padding: 13px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: linear-gradient(180deg, var(--green-a), var(--green-b));
+      color: #fff;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(11, 90, 54, 0.35);
+      text-align: center;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pill-btn:active { transform: scale(0.98); }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .photo-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--gold-soft);
+      background: #101715;
+      cursor: pointer;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
+    }
+    .photo-card img {
+      width: 100%;
+      height: 185px;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-caption {
+      padding: 12px 14px;
+      background: linear-gradient(180deg, rgba(16, 23, 21, 0.96), #0c1210);
+      border-top: 1px solid rgba(245, 185, 33, 0.22);
+    }
+    .photo-caption h3 { margin: 0 0 4px; color: var(--gold); font-size: 16px; }
+    .photo-caption p { margin: 0; color: #e2e8f0; font-size: 12.5px; }
+
+    .card {
+      background: var(--card-dark);
+      border: 1px solid var(--gold-soft);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+    }
+    h2 { margin: 0 0 14px; text-align: center; color: var(--gold); font-size: 22px; }
+    .note-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #e2e8f0;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    label { display: block; font-weight: bold; font-size: 14px; margin: 14px 0 6px; color: #f8fafc; }
+    input, select, textarea {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      font-size: 14px;
+    }
+    input::placeholder, textarea::placeholder { color: #94a3b8; }
+    select option { background: #0d241b; color: #fff; }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 15px;
+      border-radius: 999px;
+      border: 0;
+      background: linear-gradient(90deg, #16a34a, #22c55e);
+      color: #fff;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(22, 163, 74, 0.35);
+    }
+    .wa-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 999px;
+      border: 0;
+      background: linear-gradient(90deg, var(--wa-a), var(--wa-b));
+      color: #fff;
+      font-weight: bold;
+      font-size: 15px;
+      text-decoration: none;
+      display: block;
+      text-align: center;
+    }
+    .ghost-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .stats-light {
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 18px;
+      padding: 24px 16px;
+      text-align: center;
+    }
+    .stat-item { padding: 18px 10px; border-bottom: 1px solid #e2e8f0; }
+    .stat-item:last-child { border-bottom: 0; }
+    .stat-num { font-size: 32px; font-weight: bold; color: #16a34a; display: block; }
+    .stat-lbl { color: #64748b; font-size: 15px; margin-top: 4px; display: block; }
+
+    .order-code {
+      margin: 12px 0;
+      padding: 14px;
+      border-radius: 12px;
+      border: 2px dashed var(--gold);
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--gold);
+      font-size: 24px;
+      font-weight: bold;
+      text-align: center;
+    }
+    .error-box {
+      background: rgba(220, 38, 38, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    footer {
+      background: #060b09;
+      border-top: 1px solid var(--gold-soft);
+      padding: 26px 18px 34px;
+      margin-top: 24px;
+    }
+    .footer-grid {
+      max-width: 760px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+    footer h4 { margin: 0 0 10px; color: var(--gold); font-size: 16px; }
+    footer a, footer button {
+      display: block;
+      background: transparent;
+      border: 0;
+      padding: 5px 0;
+      color: #e2e8f0;
+      font-size: 14px;
+      text-decoration: none;
+      text-align: start;
+      cursor: pointer;
+    }
+    .footer-copy {
+      max-width: 760px;
+      margin: 18px auto 0;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      text-align: center;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    .install-fab {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 75;
+      padding: 12px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: linear-gradient(135deg, #16a34a, #0b5a36);
+      color: #fff;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+    html[dir="ltr"] .install-fab {
+      right: auto;
+      left: 16px;
+    }
+
+    .lightbox, .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      z-index: 140;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .lightbox.open, .modal.open { display: flex; }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 84vh;
+      border-radius: 14px;
+      border: 1px solid var(--gold);
+    }
+    .modal-box {
+      max-width: 520px;
+      width: 100%;
+      background: #10241d;
+      border: 1px solid var(--gold-soft);
+      border-radius: 16px;
+      padding: 20px;
+      color: #f8fafc;
+    }
+    .lightbox-x {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      background: rgba(0, 0, 0, 0.65);
+      color: var(--gold);
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-right">
+      <button class="menu-btn" onclick="toggleMenu(true)" aria-label="Menu">☰</button>
+      <button id="langBtn" class="lang-btn" onclick="toggleLang()">EN</button>
+    </div>
+    <div class="header-left">
+      <div class="logo-chip">
+        <img src="logo.png" alt="Logo" onerror="this.style.display='none'" />
+        <span data-i18n="brand">الوليد للإنسانية</span>
+      </div>
+    </div>
+  </header>
+
+  <div id="overlay" class="overlay" onclick="toggleMenu(false)"></div>
+
+  <aside id="drawer" class="drawer">
+    <button class="drawer-close" onclick="toggleMenu(false)">✕</button>
+    <button class="active" onclick="goTab('home', this)"><span class="ic">🏠</span> <span data-i18n="navHome">الرئيسية</span></button>
+    <button onclick="scrollToApply()"><span class="ic">📄</span> <span data-i18n="navForm">نموذج التسجيل</span></button>
+    <button onclick="goTab('projects', this)"><span class="ic">🗂️</span> <span data-i18n="navProjects">المشاريع</span></button>
+    <button onclick="goTab('services', this)"><span class="ic">🤝</span> <span data-i18n="navServices">المساعدات</span></button>
+    <button onclick="goTab('track', this)"><span class="ic">🔍</span> <span data-i18n="navTrack">متابعة طلب</span></button>
+    <button onclick="openWA('inquiry')"><span class="ic">💬</span> <span data-i18n="navWa">تواصل بالواتس</span></button>
+    <button onclick="openWA('live')"><span class="ic">🗨️</span> <span data-i18n="navLive">المحادثة المباشرة مع الإدارة</span></button>
+    <button onclick="goTab('stats', this)"><span class="ic">📊</span> <span data-i18n="navStats">إحصائياتنا</span></button>
+  </aside>
+
+  <main class="container">
+    <section id="tab-home">
+      <div class="hero-banner">
+        <h1 data-i18n="heroTitle">مؤسسة الوليد للإنسانية — بوابة المساعدات المباشرة</h1>
+        <p data-i18n="heroSub">استعراض المشاريع والدعم والتسجيل المباشر في صفحة واحدة.</p>
+      </div>
+
+      <div class="pill-grid">
+        <button class="pill-btn" onclick="scrollToApply()" data-i18n="btnApply">تقديم طلب مساعدة</button>
+        <button class="pill-btn" onclick="goTab('track')" data-i18n="btnTrack">تتبع معاملتك</button>
+        <button class="pill-btn" onclick="openWA('live')" data-i18n="btnLive">المحادثة المباشرة مع الإدارة</button>
+        <button class="pill-btn" onclick="goTab('stats')" data-i18n="btnStats">إحصائياتنا</button>
+      </div>
+
+      <div class="gallery-grid">
+        <div class="photo-card" onclick="openLB('IMG-20261217-WA0016.jpg')">
+          <img src="IMG-20261217-WA0016.jpg" alt="Housing" onerror="this.style.display='none'" />
+          <div class="photo-caption"><h3 data-i18n="g1Title">مشاريع الإسكان</h3><p data-i18n="g1Sub">وحدات سكنية للأسر.</p></div>
+        </div>
+        <div class="photo-card" onclick="openLB('IMG-20261217-WA0014.jpg')">
+          <img src="IMG-20261217-WA0014.jpg" alt="Allocation" onerror="this.style.display='none'" />
+          <div class="photo-caption"><h3 data-i18n="g2Title">تسليم وتخصيص</h3><p data-i18n="g2Sub">حلول متكاملة ومباشرة.</p></div>
+        </div>
+        <div class="photo-card" onclick="openLB('IMG-20261217-WA0013.jpg')">
+          <img src="IMG-20261217-WA0013.jpg" alt="Humanitarian" onerror="this.style.display='none'" />
+          <div class="photo-caption"><h3 data-i18n="g3Title">خدماتنا الإنسانية</h3><p data-i18n="g3Sub">تجهيز الاحتياجات الأساسية.</p></div>
+        </div>
+      </div>
+
+      <div id="applySection" class="card">
+        <h2 data-i18n="formTitle">نموذج طلب مساعدة</h2>
+        <div class="note-box" data-i18n="formNote">💡 بعد إرسال الطلب سيتم حفظ بياناتك وإصدار رقم معاملة وفتح واتساب مباشرة.</div>
+
+        <form id="aidForm">
+          <label for="fullName" data-i18n="lblName">الاسم الكامل:</label>
+          <input id="fullName" type="text" required data-i18n-ph="phName" placeholder="الاسم الرباعي كما في الهوية" />
+
+          <label for="phone" data-i18n="lblPhone">رقم الجوال:</label>
+          <input id="phone" type="tel" required data-i18n-ph="phPhone" placeholder="مثال: 966500000000" />
+
+          <label for="email" data-i18n="lblEmail">البريد الإلكتروني (اختياري):</label>
+          <input id="email" type="email" data-i18n-ph="phEmail" placeholder="example@domain.com (اختياري)" />
+
+          <label for="idNumber" data-i18n="lblId">رقم الهوية:</label>
+          <input id="idNumber" type="text" required data-i18n-ph="phId" placeholder="رقم الهوية الوطنية أو الإقامة" />
+
+          <label for="iban" data-i18n="lblIban">رقم الحساب أو الآيبان:</label>
+          <input id="iban" type="text" required data-i18n-ph="phIban" placeholder="رقم الحساب البنكي (IBAN)" />
+
+          <label for="bankName" data-i18n="lblBank">اسم البنك:</label>
+          <input id="bankName" type="text" required data-i18n-ph="phBank" placeholder="مثال: البنك الأهلي، بنك الراجحي..." />
+
+          <label for="country" data-i18n="lblCountry">الدولة:</label>
+          <input id="country" type="text" required data-i18n-ph="phCountry" placeholder="مكان الإقامة الحالية" />
+
+          <label for="aidType" data-i18n="lblType">نوع المساعدة:</label>
+          <select id="aidType" required>
+            <option value="" data-i18n="optSelect">-- اختر نوع المساعدة المطلوب --</option>
+            <option value="مساعدة مالية" data-i18n="optFinancial">مساعدة مالية</option>
+            <option value="مساعدة علاجية" data-i18n="optMedical">مساعدة علاجية</option>
+            <option value="مساعدة تعليمية" data-i18n="optEducation">مساعدة تعليمية</option>
+            <option value="طلب إسكان" data-i18n="optHousing">طلب إسكان</option>
+            <option value="مساعدة زواج" data-i18n="optMarriage">مساعدة زواج</option>
+            <option value="مساعدة تأثيث" data-i18n="optFurniture">مساعدة تأثيث</option>
+            <option value="دعم مشروع" data-i18n="optProject">دعم مشروع</option>
+            <option value="دعم مركبة" data-i18n="optVehicle">دعم مركبة</option>
+          </select>
+
+          <label for="details" data-i18n="lblDetails">تفاصيل الطلب (اختياري):</label>
+          <textarea id="details" rows="3" data-i18n-ph="phDetails" placeholder="يمكنك كتابة شرح موجز عن حالتك (اختياري)"></textarea>
+
+          <button type="submit" class="submit-btn" data-i18n="btnSubmit">➤ إرسال الطلب</button>
+        </form>
+
+        <div id="successBox" class="hidden" style="text-align:center;">
+          <h2 data-i18n="okTitle">✓ تم استلام طلبك بنجاح</h2>
+          <p id="welcomeText"></p>
+          <div class="order-code" id="createdCode"></div>
+          <button class="ghost-btn" onclick="copyCode()" data-i18n="btnCopy">📋 نسخ رقم المعاملة</button>
+          <p id="copyStatus" class="hidden" style="color:var(--gold);font-size:13px;margin:6px 0 0;" data-i18n="copied">تم نسخ رقم المعاملة.</p>
+          <a id="waBtn" class="wa-btn" target="_blank" rel="noopener" data-i18n="btnWaStart">💬 ابدأ المحادثة الآن عبر واتساب</a>
+          <button class="ghost-btn" onclick="resetForm()" data-i18n="btnBackForm">العودة إلى النموذج</button>
+        </div>
+
+        <div id="duplicateBox" class="error-box hidden">
+          <h3 data-i18n="dupTitle">! تم رفض تسجيل الطلب</h3>
+          <p data-i18n="dupBody">لا يمكن تسجيل المستفيد أكثر من مرة.</p>
+          <button class="ghost-btn" onclick="resetForm()" data-i18n="btnBackForm">العودة إلى النموذج</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-track" class="card hidden">
+      <h2 data-i18n="trackTitle">متابعة حالة الطلب</h2>
+      <label for="trackInput" data-i18n="trackLbl">أدخل رقم المعاملة</label>
+      <input id="trackInput" type="text" data-i18n-ph="trackPh" placeholder="مثال: AID-482910" />
+      <button class="submit-btn" onclick="trackOrder()" data-i18n="trackBtn">بحث عن الطلب</button>
+      <div id="trackResult" class="note-box hidden" style="margin-top:14px;"></div>
+      <button class="ghost-btn" onclick="goTab('home')" data-i18n="btnHome">العودة للصفحة الرئيسية</button>
+    </section>
+
+    <section id="tab-projects" class="card hidden">
+      <h2 data-i18n="navProjects">المشاريع</h2>
+      <div class="gallery-grid">
+        <div class="photo-card" onclick="openLB('IMG-20261217-WA0016.jpg')">
+          <img src="IMG-20261217-WA0016.jpg" alt="Housing" onerror="this.style.display='none'" />
+          <div class="photo-caption"><h3 data-i18n="g1Title">مشاريع الإسكان</h3><p data-i18n="g1Sub">وحدات سكنية ودعم للأسر.</p></div>
+        </div>
+        <div class="photo-card" onclick="openLB('IMG-20261217-WA0014.jpg')">
+          <img src="IMG-20261217-WA0014.jpg" alt="Allocation" onerror="this.style.display='none'" />
+          <div class="photo-caption"><h3 data-i18n="g2Title">تسليم وتخصيص</h3><p data-i18n="g2Sub">حلول متكاملة ومباشرة.</p></div>
+        </div>
+      </div>
+      <button class="submit-btn" onclick="scrollToApply()" data-i18n="btnApply">تقديم طلب مساعدة</button>
+    </section>
+
+    <section id="tab-services" class="card hidden">
+      <h2 data-i18n="servicesTitle">المساعدات المتاحة</h2>
+      <div class="note-box" data-i18n="servicesList">مساعدة مالية • علاجية • تعليمية • طلب إسكان • مساعدة زواج • تأثيث • دعم مشروع • دعم مركبة</div>
+      <button class="submit-btn" onclick="scrollToApply()" data-i18n="btnToForm">الانتقال لنموذج الطلب</button>
+    </section>
+
+    <section id="tab-stats" class="stats-light hidden">
+      <div class="stat-item"><span class="stat-num">150,000,000</span><span class="stat-lbl" data-i18n="st1">+ مستفيد حول العالم</span></div>
+      <div class="stat-item"><span class="stat-num">140</span><span class="stat-lbl" data-i18n="st2">+ دولة حول العالم</span></div>
+      <div class="stat-item"><span class="stat-num">50,000,000</span><span class="stat-lbl" data-i18n="st3">+ مستثمر للخير</span></div>
+      <div class="stat-item"><span class="stat-num">45</span><span class="stat-lbl" data-i18n="st4">+ عاماً من الدعم</span></div>
+      <button class="submit-btn" onclick="scrollToApply()" data-i18n="btnApply">تقديم طلب مساعدة</button>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <h4 data-i18n="ftContact">تواصل معنا</h4>
+        <a href="mailto:support@example.com" data-i18n="ftEmail">✉️ البريد الإلكتروني</a>
+        <button onclick="openWA('urgent')" data-i18n="ftWa">💬 واتساب الدعم</button>
+      </div>
+      <div>
+        <h4 data-i18n="ftLegal">الروابط القانونية</h4>
+        <button onclick="openModal('privacy')" data-i18n="ftPrivacy">سياسة الخصوصية</button>
+        <button onclick="openModal('terms')" data-i18n="ftTerms">شروط الاستخدام</button>
+      </div>
+    </div>
+    <div class="footer-copy" data-i18n="ftCopy">جميع الحقوق محفوظة © 2026 مؤسسة الوليد للإنسانية</div>
+  </footer>
+
+  <button id="installFab" class="install-fab" onclick="triggerInstall()" data-i18n="installBtn">⬇ تثبيت التطبيق</button>
+
+  <div id="lightbox" class="lightbox" onclick="closeLB()">
+    <button class="lightbox-x" onclick="closeLB()">✕</button>
+    <img id="lbImg" src="" alt="Preview" />
+  </div>
+
+  <div id="legalModal" class="modal" onclick="closeModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h4 id="modalTitle" style="margin:0 0 10px;color:var(--gold);font-size:18px;"></h4>
+      <p id="modalBody" style="margin:0 0 16px;color:#e2e8f0;line-height:1.7;"></p>
+      <button class="ghost-btn" onclick="closeModal()" data-i18n="closeBtn">إغلاق</button>
+    </div>
+  </div>
+
+  <script>
+    const WHATSAPP_NUMBER = "966549196482";
+    const STORAGE_KEY = "aid_requests_v5";
+    let currentLang = "ar";
+    let deferredPrompt = null;
+
+    const I18N = {
+      ar: {
+        langBtn: "EN",
+        brand: "الوليد للإنسانية",
+        navHome: "الرئيسية", navForm: "نموذج التسجيل", navProjects: "المشاريع", navServices: "المساعدات",
+        navTrack: "متابعة طلب", navWa: "تواصل بالواتس", navLive: "المحادثة المباشرة مع الإدارة", navStats: "إحصائياتنا",
+        heroTitle: "مؤسسة الوليد للإنسانية — بوابة المساعدات المباشرة", heroSub: "استعراض المشاريع والدعم والتسجيل المباشر في صفحة واحدة.",
+        btnApply: "تقديم طلب مساعدة", btnTrack: "تتبع معاملتك", btnLive: "المحادثة المباشرة مع الإدارة", btnStats: "إحصائياتنا",
+        g1Title: "مشاريع الإسكان", g1Sub: "وحدات سكنية للأسر.", g2Title: "تسليم وتخصيص", g2Sub: "حلول متكاملة ومباشرة.", g3Title: "خدماتنا الإنسانية", g3Sub: "تجهيز الاحتياجات الأساسية.",
+        formTitle: "نموذج طلب مساعدة", formNote: "💡 بعد إرسال الطلب سيتم حفظ بياناتك وإصدار رقم معاملة وفتح واتساب مباشرة.",
+        lblName: "الاسم الكامل:", phName: "الاسم الرباعي كما في الهوية",
+        lblPhone: "رقم الجوال:", phPhone: "مثال: 966500000000",
+        lblEmail: "البريد الإلكتروني (اختياري):", phEmail: "example@domain.com (اختياري)",
+        lblId: "رقم الهوية:", phId: "رقم الهوية الوطنية أو الإقامة",
+        lblIban: "رقم الحساب أو الآيبان:", phIban: "رقم الحساب البنكي (IBAN)",
+        lblBank: "اسم البنك:", phBank: "مثال: البنك الأهلي، بنك الراجحي...",
+        lblCountry: "الدولة:", phCountry: "مكان الإقامة الحالية",
+        lblType: "نوع المساعدة:",
+        optSelect: "-- اختر نوع المساعدة المطلوب --", optFinancial: "مساعدة مالية", optMedical: "مساعدة علاجية",
+        optEducation: "مساعدة تعليمية", optHousing: "طلب إسكان", optMarriage: "مساعدة زواج",
+        optFurniture: "مساعدة تأثيث", optProject: "دعم مشروع", optVehicle: "دعم مركبة",
+        lblDetails: "تفاصيل الطلب (اختياري):", phDetails: "يمكنك كتابة شرح موجز عن حالتك (اختياري)",
+        btnSubmit: "➤ إرسال الطلب", okTitle: "✓ تم استلام طلبك بنجاح",
+        btnCopy: "📋 نسخ رقم المعاملة", copied: "تم نسخ رقم المعاملة.",
+        btnWaStart: "💬 ابدأ المحادثة الآن عبر واتساب", btnBackForm: "العودة إلى النموذج",
+        dupTitle: "! تم رفض تسجيل الطلب", dupBody: "لا يمكن تسجيل المستفيد أكثر من مرة.",
+        trackTitle: "متابعة حالة الطلب", trackLbl: "أدخل رقم المعاملة", trackPh: "مثال: AID-482910",
+        trackBtn: "بحث عن الطلب", btnHome: "العودة للصفحة الرئيسية",
+        servicesTitle: "المساعدات المتاحة",
+        servicesList: "مساعدة مالية • علاجية • تعليمية • طلب إسكان • مساعدة زواج • تأثيث • دعم مشروع • دعم مركبة",
+        btnToForm: "الانتقال لنموذج الطلب",
+        st1: "+ مستفيد حول العالم", st2: "+ دولة حول العالم", st3: "+ مستثمر للخير", st4: "+ عاماً من الدعم",
+        ftContact: "تواصل معنا", ftEmail: "✉️ البريد الإلكتروني", ftWa: "💬 واتساب الدعم",
+        ftLegal: "الروابط القانونية", ftPrivacy: "سياسة الخصوصية", ftTerms: "شروط الاستخدام",
+        ftCopy: "جميع الحقوق محفوظة © 2026 مؤسسة الوليد للإنسانية", installBtn: "⬇ تثبيت التطبيق", closeBtn: "إغلاق",
+        installTitle: "تثبيت التطبيق", installBody: "من قائمة المتصفح (⋮ أو المشاركة) اختر «إضافة إلى الشاشة الرئيسية» لتثبيت الصفحة كتطبيق.",
+        privacyTitle: "سياسة الخصوصية", privacyBody: "تُستخدم البيانات المدخلة لتنظيم الطلب والتواصل عبر واتساب ولا يتم نشرها علناً.",
+        termsTitle: "شروط الاستخدام", termsBody: "إدخال بيانات صحيحة يسرّع متابعة المعاملة عبر رقم المتابعة.",
+        notFound: "لم يتم العثور على معاملة بهذا الرقم على هذا الجهاز.",
+        welcome: (name) => `مرحباً ${name}، تم إنشاء طلبك بنجاح.`,
+        waInquiry: "مرحباً، أود الاستفسار عن طلب مساعدة",
+        waLive: "مرحباً، أرغب في المحادثة المباشرة مع الإدارة",
+        waUrgent: "مرحباً، أحتاج إلى مساعدة فورية",
+        statusPending: "قيد المراجعة",
+        lblCode: "رقم المعاملة", lblStatus: "الحالة"
+      },
+      en: {
+        langBtn: "عربي",
+        brand: "Alwaleed Philanthropies",
+        navHome: "Home", navForm: "Application Form", navProjects: "Projects", navServices: "Aid Types",
+        navTrack: "Track Request", navWa: "WhatsApp Support", navLive: "Live Admin Chat", navStats: "Statistics",
+        heroTitle: "Alwaleed Philanthropies — Direct Aid Portal", heroSub: "Explore projects, support programs, and apply directly in one page.",
+        btnApply: "Apply for Aid", btnTrack: "Track Request", btnLive: "Live Admin Chat", btnStats: "Statistics",
+        g1Title: "Housing Projects", g1Sub: "Residential units for families.", g2Title: "Allocation & Handover", g2Sub: "Direct and integrated solutions.", g3Title: "Humanitarian Services", g3Sub: "Essential needs preparation.",
+        formTitle: "Aid Request Form", formNote: "💡 After submitting, your data is saved, a tracking code is generated, and WhatsApp opens.",
+        lblName: "Full Name:", phName: "Full name as on ID",
+        lblPhone: "Mobile Number:", phPhone: "e.g. 966500000000",
+        lblEmail: "Email (Optional):", phEmail: "example@domain.com (optional)",
+        lblId: "ID / Residency Number:", phId: "National ID or Iqama number",
+        lblIban: "Account / IBAN:", phIban: "Bank account or IBAN",
+        lblBank: "Bank Name:", phBank: "e.g. AlAhli, AlRajhi...",
+        lblCountry: "Country:", phCountry: "Current country of residence",
+        lblType: "Aid Type:",
+        optSelect: "-- Select requested aid type --", optFinancial: "Financial Aid", optMedical: "Medical Aid",
+        optEducation: "Educational Aid", optHousing: "Housing Request", optMarriage: "Marriage Support",
+        optFurniture: "Furniture Support", optProject: "Project Grant", optVehicle: "Vehicle Support",
+        lblDetails: "Request Details (Optional):", phDetails: "Brief summary of your situation (optional)",
+        btnSubmit: "➤ Submit Request", okTitle: "✓ Request Received",
+        btnCopy: "📋 Copy Tracking Code", copied: "Tracking code copied.",
+        btnWaStart: "💬 Start Chat on WhatsApp", btnBackForm: "Back to Form",
+        dupTitle: "! Duplicate Request Rejected", dupBody: "A beneficiary cannot be registered more than once.",
+        trackTitle: "Track Request Status", trackLbl: "Enter Tracking Code", trackPh: "e.g. AID-482910",
+        trackBtn: "Search Request", btnHome: "Back to Home",
+        servicesTitle: "Available Aid",
+        servicesList: "Financial • Medical • Educational • Housing • Marriage • Furniture • Project Grant • Vehicle Support",
+        btnToForm: "Go to Application Form",
+        st1: "+ Beneficiaries Worldwide", st2: "+ Countries Worldwide", st3: "+ Donors for Good", st4: "+ Years of Support",
+        ftContact: "Contact Us", ftEmail: "✉️ Email", ftWa: "💬 WhatsApp Support",
+        ftLegal: "Legal", ftPrivacy: "Privacy Policy", ftTerms: "Terms of Use",
+        ftCopy: "All rights reserved © 2026 Alwaleed Philanthropies", installBtn: "⬇ Install App", closeBtn: "Close",
+        installTitle: "Install App", installBody: "Open your browser menu (⋮ or Share) and select “Add to Home Screen”.",
+        privacyTitle: "Privacy Policy", privacyBody: "Submitted details are used to organize requests and contact you via WhatsApp.",
+        termsTitle: "Terms of Use", termsBody: "Accurate details speed up request follow-up using your tracking code.",
+        notFound: "No request found with this code on this device.",
+        welcome: (name) => `Welcome ${name}, your request has been created.`,
+        waInquiry: "Hello, I would like to inquire about an aid request",
+        waLive: "Hello, I would like live chat with administration",
+        waUrgent: "Hello, I need urgent assistance",
+        statusPending: "Under Review",
+        lblCode: "Tracking Code", lblStatus: "Status"
+      }
+    };
+
+    function applyLang() {
+      const t = I18N[currentLang];
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+      document.getElementById("langBtn").textContent = t.langBtn;
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (t[k]) el.textContent = t[k];
+      });
+      document.querySelectorAll("[data-i18n-ph]").forEach(el => {
+        const k = el.getAttribute("data-i18n-ph");
+        if (t[k]) el.placeholder = t[k];
+      });
+    }
+
+    function toggleLang() {
+      currentLang = currentLang === "ar" ? "en" : "ar";
+      applyLang();
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    function triggerInstall() {
+      const t = I18N[currentLang];
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt = null;
+      } else {
+        openModal("install");
+      }
+    }
+
+    function openModal(key) {
+      const t = I18N[currentLang];
+      const map = {
+        install: [t.installTitle, t.installBody],
+        privacy: [t.privacyTitle, t.privacyBody],
+        terms: [t.termsTitle, t.termsBody]
+      };
+      const [title, body] = map[key] || ["", ""];
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").textContent = body;
+      document.getElementById("legalModal").classList.add("open");
+    }
+    function closeModal() {
+      document.getElementById("legalModal").classList.remove("open");
+    }
+
+    function toggleMenu(open) {
+      document.getElementById("drawer").classList.toggle("open", open);
+      document.getElementById("overlay").classList.toggle("open", open);
+    }
+
+    function goTab(name, btnEl) {
+      ["home", "projects", "services", "track", "stats"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
+      });
+      document.querySelectorAll(".drawer button").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      toggleMenu(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function scrollToApply() {
+      goTab("home");
+      setTimeout(() => {
+        document.getElementById("applySection").scrollIntoView({ behavior: "smooth" });
+      }, 60);
+    }
+
+    function openWA(mode) {
+      const t = I18N[currentLang];
+      const text = mode === "live" ? t.waLive : mode === "urgent" ? t.waUrgent : t.waInquiry;
+      toggleMenu(false);
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    }
+
+    function openLB(src) {
+      document.getElementById("lbImg").src = src;
+      document.getElementById("lightbox").classList.add("open");
+    }
+    function closeLB() {
+      document.getElementById("lightbox").classList.remove("open");
+    }
+
+    function getOrders() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+      catch { return {}; }
+    }
+    function saveOrders(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function copyCode() {
+      const code = document.getElementById("createdCode").textContent.trim();
+      const status = document.getElementById("copyStatus");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => status.classList.remove("hidden")).catch(() => {});
+      }
+    }
+
+    document.getElementById("aidForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const t = I18N[currentLang];
+      const fullName = document.getElementById("fullName").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const email = document.getElementById("email").value.trim() || "-";
+      const idNumber = document.getElementById("idNumber").value.trim();
+      const iban = document.getElementById("iban").value.trim();
+      const bankName = document.getElementById("bankName").value.trim();
+      const country = document.getElementById("country").value.trim();
+      const aidType = document.getElementById("aidType").value;
+      const details = document.getElementById("details").value.trim() || "-";
+
+      const orders = getOrders();
+      const exists = Object.values(orders).some(x => x.idNumber === idNumber || x.phone === phone);
+      if (exists) {
+        document.getElementById("aidForm").classList.add("hidden");
+        document.getElementById("duplicateBox").classList.remove("hidden");
+        return;
+      }
+
+      const code = "AID-" + Math.floor(100000 + Math.random() * 900000);
+      orders[code] = { fullName, phone, email, idNumber, iban, bankName, country, aidType, details, status: t.statusPending };
+      saveOrders(orders);
+
+      document.getElementById("welcomeText").textContent = t.welcome(fullName);
+      document.getElementById("createdCode").textContent = code;
+      document.getElementById("copyStatus").classList.add("hidden");
+
+      const msg =
+        `Aid Request / طلب مساعدة\n` +
+        `Code: ${code}\n` +
+        `Name: ${fullName}\n` +
+        `Phone: ${phone}\n` +
+        `Email: ${email}\n` +
+        `ID: ${idNumber}\n` +
+        `IBAN: ${iban}\n` +
+        `Bank: ${bankName}\n` +
+        `Country: ${country}\n` +
+        `Type: ${aidType}\n` +
+        `Details: ${details}`;
+
+      document.getElementById("waBtn").href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+      document.getElementById("aidForm").classList.add("hidden");
+      document.getElementById("successBox").classList.remove("hidden");
+    });
+
+    function resetForm() {
+      document.getElementById("aidForm").reset();
+      document.getElementById("successBox").classList.add("hidden");
+      document.getElementById("duplicateBox").classList.add("hidden");
+      document.getElementById("aidForm").classList.remove("hidden");
+    }
+
+    function trackOrder() {
+      const t = I18N[currentLang];
+      const code = document.getElementById("trackInput").value.trim().toUpperCase();
+      const box = document.getElementById("trackResult");
+      const orders = getOrders();
+      box.classList.remove("hidden");
+
+      if (!code || !orders[code]) {
+        box.textContent = t.notFound;
+        return;
+      }
+      const x = orders[code];
+      box.innerHTML =
+        `<strong>${t.lblCode}:</strong> ${code}<br>` +
+        `<strong>${t.lblName}</strong> ${x.fullName}<br>` +
+        `<strong>${t.lblType}</strong> ${x.aidType}<br>` +
+        `<strong>${t.lblBank}</strong> ${x.bankName} - ${x.iban}<br>` +
+        `<strong>${t.lblStatus}:</strong> ${x.status}`;
+    }
+
+    applyLang();
+  </script>
+</body>
 </html>
